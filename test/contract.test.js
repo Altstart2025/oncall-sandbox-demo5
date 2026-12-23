@@ -17,3 +17,23 @@ test("an advisory without alt_band is rejected", () => {
   const { alt_band, ...rest } = v2;
   assert.throws(() => validateAdvisory(rest), ContractError);
 });
+
+// v3 tests (task-1) — must be RED until task-2 is implemented
+const v3 = {
+  id: "ADV-1004",
+  region: "EU-EAST",
+  severity: { level: "elevated" },
+  altitude: { from: 200, to: 300, unit: "FL" },
+  issued_at: "2026-12-22T23:40:00Z",
+};
+
+test("a v3 advisory is normalised and passes the contract (AC-1)", () => {
+  const result = validateAdvisory(v3);
+  assert.equal(result.risk_level, "elevated");
+  assert.equal(result.alt_band, "FL200-FL300");
+});
+
+test("a v3 advisory with an invalid severity level is rejected (AC-3)", () => {
+  const bad = { ...v3, severity: { level: "unknown" } };
+  assert.throws(() => validateAdvisory(bad), ContractError);
+});
